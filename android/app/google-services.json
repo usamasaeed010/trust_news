@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "100911931811",
+    "project_id": "trustnews-72bdf",
+    "storage_bucket": "trustnews-72bdf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:100911931811:android:aa7060f11cfcea020b7a16",
+        "android_client_info": {
+          "package_name": "com.trust.news.trust_news"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "100911931811-ejnkb95ul0ei2njo4duh9oupdh09bdli.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.trust.news.trust_news",
+            "certificate_hash": "e02dae001bd5786e65d2a37513eb404900eeb816"
+          }
+        },
+        {
+          "client_id": "100911931811-l2ic5p2vpb6lbrt9rnrcs8du57j83c70.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBOfpYLBTWNGfl3BpZuqaHuD_DdnNCX1ss"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "100911931811-l2ic5p2vpb6lbrt9rnrcs8du57j83c70.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "100911931811-ltkkgoml0nhjnq0s0e16qfjvo65hsfse.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.trust.news.trustNews"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

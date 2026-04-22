@@ -1,4 +1,3 @@
-
 import 'package:get_storage/get_storage.dart';
 
 import '../../Api/api_model/analysis_response.dart';
@@ -11,13 +10,13 @@ class AnalysisStorageService {
 
   AnalysisStorageService() : _storage = GetStorage();
 
-  // Save analysis result
+  // Save analysis result with complete data
   Future<void> saveAnalysis(AnalysisResponse result, String inputType, String inputValue) async {
     try {
       // Get existing history
       List<Map<String, dynamic>> history = getHistoryList();
 
-      // Create history item
+      // Create complete history item with all data
       Map<String, dynamic> historyItem = {
         'id': DateTime.now().millisecondsSinceEpoch.toString(),
         'timestamp': DateTime.now().toIso8601String(),
@@ -25,8 +24,14 @@ class AnalysisStorageService {
         'inputValue': inputValue,
         'verdict': result.verdict,
         'confidence': result.confidence,
-        // 'confidenceScore': result.confidenceScore,
-        // 'explanation': result.explanation,
+        'confidenceScore': result.confidenceScore,
+        'fakePercentage': result.fakePercentage,
+        'realPercentage': result.realPercentage,
+        'summary': result.summary,
+        'recommendation': result.recommendation,
+        'newsType': result.newsType,
+        'redFlags': result.redFlags,
+        'trustworthySignals': result.trustworthySignals,
         'details': result.toJson(),
       };
 
@@ -44,6 +49,9 @@ class AnalysisStorageService {
       await _storage.write(_maxHistorySize, history.length);
 
       print('Analysis saved successfully. Total history: ${history.length}');
+      print('Confidence Score: ${result.confidenceScore}');
+      print('Fake Percentage: ${result.fakePercentage}%');
+      print('Real Percentage: ${result.realPercentage}%');
     } catch (e) {
       print('Error saving analysis: $e');
       rethrow;
@@ -92,6 +100,7 @@ class AnalysisStorageService {
       history.removeWhere((item) => item['id'] == id);
       await _storage.write(_historyKey, history);
       await _storage.write(_maxHistorySize, history.length);
+      print('History item deleted: $id');
     } catch (e) {
       print('Error deleting history item: $e');
       rethrow;
@@ -119,9 +128,11 @@ class AnalysisStorageService {
   // Get history by verdict type (FAKE/REAL)
   List<Map<String, dynamic>> getHistoryByVerdict(String verdictType) {
     List<Map<String, dynamic>> history = getHistoryList();
-    return history.where((item) =>
-        item['verdict'].toString().toUpperCase().contains(verdictType.toUpperCase())
-    ).toList();
+    return history
+        .where(
+          (item) => item['verdict'].toString().toUpperCase().contains(verdictType.toUpperCase()),
+        )
+        .toList();
   }
 
   // Get history by date range

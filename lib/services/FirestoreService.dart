@@ -54,9 +54,7 @@ class FirestoreService {
   // Update last login time
   Future<void> updateLastLogin(String uid) async {
     try {
-      await _usersCollection.doc(uid).update({
-        'lastLogin': FieldValue.serverTimestamp(),
-      });
+      await _usersCollection.doc(uid).update({'lastLogin': FieldValue.serverTimestamp()});
       print('✅ Last login updated for UID: $uid');
     } catch (e) {
       print('❌ Failed to update last login: $e');
@@ -76,7 +74,12 @@ class FirestoreService {
   }
 
   // Create or update user on sign in/up - ENHANCED VERSION
-  Future<void> createOrUpdateUser(User firebaseUser, {String? name, String? photoUrl, String userType = 'email'}) async {
+  Future<void> createOrUpdateUser(
+    User firebaseUser, {
+    String? name,
+    String? photoUrl,
+    String userType = 'email',
+  }) async {
     try {
       bool exists = await userExists(firebaseUser.uid);
 
@@ -100,16 +103,8 @@ class FirestoreService {
           'totalAnalysis': 0,
           'credibilityScore': 0,
           'savedArticles': [],
-          'preferences': {
-            'notifications': true,
-            'darkMode': false,
-            'language': 'en',
-          },
-          'stats': {
-            'articlesAnalyzed': 0,
-            'reportsSubmitted': 0,
-            'accuracyScore': 0.0,
-          }
+          'preferences': {'notifications': true, 'darkMode': false, 'language': 'en'},
+          'stats': {'articlesAnalyzed': 0, 'reportsSubmitted': 0, 'accuracyScore': 0.0},
         });
 
         await _usersCollection.doc(firebaseUser.uid).set(userData);
@@ -169,7 +164,11 @@ class FirestoreService {
   }
 
   // Save article for later
-  Future<void> saveArticle(String userId, String articleId, Map<String, dynamic> articleData) async {
+  Future<void> saveArticle(
+    String userId,
+    String articleId,
+    Map<String, dynamic> articleData,
+  ) async {
     try {
       await _savedArticlesCollection.doc(articleId).set({
         'userId': userId,
@@ -259,7 +258,9 @@ class FirestoreService {
       }
 
       // Delete all saved articles
-      final savedArticlesSnapshot = await _savedArticlesCollection.where('userId', isEqualTo: userId).get();
+      final savedArticlesSnapshot = await _savedArticlesCollection
+          .where('userId', isEqualTo: userId)
+          .get();
       for (var doc in savedArticlesSnapshot.docs) {
         await doc.reference.delete();
       }

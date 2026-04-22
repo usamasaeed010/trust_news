@@ -48,10 +48,73 @@ class AnalysisResponse {
     required this.trustworthySignals,
   });
 
-  factory AnalysisResponse.fromJson(Map<String, dynamic> json) =>
-      _$AnalysisResponseFromJson(json);
+  factory AnalysisResponse.fromJson(Map<String, dynamic> json) => _$AnalysisResponseFromJson(json);
 
   Map<String, dynamic> toJson() => _$AnalysisResponseToJson(this);
+
+  // Calculate confidence score (0.0 to 1.0)
+  double get confidenceScore {
+    double baseScore = 0.0;
+
+    // 1. Calculate based on fake/real percentage (60% weight)
+    double percentageScore = isFake ? fakePercentage / 100 : (100 - fakePercentage) / 100;
+
+    // 2. Calculate based on confidence level (30% weight)
+    double confidenceLevelScore = 0.0;
+    switch (confidence.toUpperCase()) {
+      case 'HIGH':
+        confidenceLevelScore = 0.95;
+        break;
+      case 'MEDIUM':
+        confidenceLevelScore = 0.70;
+        break;
+      case 'LOW':
+        confidenceLevelScore = 0.45;
+        break;
+      default:
+        confidenceLevelScore = 0.50;
+    }
+
+    // 3. Calculate based on red flags vs trustworthy signals (10% weight)
+    double signalScore = 0.5;
+    int totalSignals = (redFlags.length + trustworthySignals.length);
+    if (totalSignals > 0) {
+      if (isFake) {
+        // For fake news, more red flags = higher confidence
+        signalScore = redFlags.length / totalSignals;
+      } else {
+        // For real news, more trustworthy signals = higher confidence
+        signalScore = trustworthySignals.length / totalSignals;
+      }
+    }
+
+    // Combine all scores with weights
+    double finalScore =
+        (percentageScore * 0.6) + (confidenceLevelScore * 0.3) + (signalScore * 0.1);
+
+    // Round to 2 decimal places
+    return (finalScore * 100).roundToDouble() / 100;
+  }
+
+  // Alternative: Get confidence score as percentage (0-100)
+  int get confidencePercentage => (confidenceScore * 100).round();
+
+  // Get credibility level text
+  String get credibilityLevel {
+    if (confidenceScore >= 0.8) return 'Very High';
+    if (confidenceScore >= 0.7) return 'High';
+    if (confidenceScore >= 0.6) return 'Good';
+    if (confidenceScore >= 0.5) return 'Moderate';
+    if (confidenceScore >= 0.4) return 'Low';
+    return 'Very Low';
+  }
+
+  // Get credibility color based on confidence score
+  Color get credibilityColor {
+    if (confidenceScore >= 0.7) return Colors.green;
+    if (confidenceScore >= 0.5) return Colors.orange;
+    return Colors.red;
+  }
 
   // Helper getters
   int get realPercentage => 100 - fakePercentage;
@@ -91,6 +154,40 @@ class AnalysisResponse {
         return Icons.warning_amber_rounded;
       default:
         return Icons.help_outline_rounded;
+    }
+  }
+
+  // Get detailed confidence description
+  String get confidenceDescription {
+    if (confidenceScore >= 0.8) {
+      return 'Very high confidence in this analysis result. The verdict is strongly supported by evidence.';
+    } else if (confidenceScore >= 0.7) {
+      return 'High confidence. Results are likely accurate based on available evidence.';
+    } else if (confidenceScore >= 0.6) {
+      return 'Good confidence level. Results are reasonably reliable.';
+    } else if (confidenceScore >= 0.5) {
+      return 'Moderate confidence. Consider verifying with additional sources.';
+    } else if (confidenceScore >= 0.4) {
+      return 'Low confidence. Results should be treated with caution.';
+    } else {
+      return 'Very low confidence. We strongly recommend analyzing this content again.';
+    }
+  }
+
+  // Get recommendation based on confidence score
+  String get detailedRecommendation {
+    if (confidenceScore >= 0.8) {
+      return 'You can confidently share this information. The analysis shows strong evidence.';
+    } else if (confidenceScore >= 0.7) {
+      return 'This information appears reliable. Share with reasonable confidence.';
+    } else if (confidenceScore >= 0.6) {
+      return 'The information seems credible but verify with additional sources if possible.';
+    } else if (confidenceScore >= 0.5) {
+      return 'Exercise caution. The analysis shows mixed signals about credibility.';
+    } else if (confidenceScore >= 0.4) {
+      return 'Low confidence in this result. Please verify through multiple trusted sources.';
+    } else {
+      return 'Do not share this information. The analysis indicates very low credibility.';
     }
   }
 }

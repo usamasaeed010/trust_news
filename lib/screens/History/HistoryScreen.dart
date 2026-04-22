@@ -1,8 +1,10 @@
+import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:trust_news/screens/Analysis/AnalysisScreen.dart';
+import 'package:trust_news/screens/History/HistoryDetailScreen.dart';
 import '../../controllers/NewsAnalysisController.dart';
 import '../../utils/app_colors.dart';
-import '../Home/HomeScreen.dart';
 
 class HistoryScreen extends StatelessWidget {
   final NewsAnalysisController controller = Get.find<NewsAnalysisController>();
@@ -12,60 +14,112 @@ class HistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Analysis History'),
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.delete_sweep),
-            onPressed: () {
-              controller.clearAllHistory();
-            },
-          ),
-        ],
+      backgroundColor: AppColors.background,
+      body: RefreshIndicator(
+        onRefresh: () async => await controller.refreshHistory(),
+        color: AppColors.primary,
+        child: CustomScrollView(
+          slivers: [
+            _buildSliverAppBar(),
+            Obx(() {
+              if (controller.isLoading.value && controller.historyList.isEmpty) {
+                return const SliverFillRemaining(
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircularProgressIndicator(color: AppColors.primary),
+                        SizedBox(height: 16),
+                        Text('Loading history...', style: TextStyle(color: AppColors.textLight)),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              if (controller.historyList.isEmpty) {
+                return SliverFillRemaining(child: _buildEmptyHistory());
+              }
+
+              return SliverList(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final historyItem = controller.historyList[index];
+                  return ZoomIn(
+                    delay: Duration(milliseconds: 100 + (index * 50)),
+                    duration: const Duration(milliseconds: 500),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: _buildAnimatedHistoryCard(historyItem, index),
+                    ),
+                  );
+                }, childCount: controller.historyList.length),
+              );
+            }),
+          ],
+        ),
       ),
-      body: HistoryWidget(),
     );
   }
-}
 
-
-class HistoryWidget extends StatelessWidget {
-  final NewsAnalysisController controller = Get.find<NewsAnalysisController>();
-
-  HistoryWidget({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Obx(() {
-      if (controller.isLoading.value && controller.historyList.isEmpty) {
-        return const Center(
-          child: CircularProgressIndicator(
-            color: AppColors.primary,
-          ),
-        );
-      }
-
-      if (controller.historyList.isEmpty) {
-        return _buildEmptyHistory();
-      }
-
-      return RefreshIndicator(
-        onRefresh: () async {
-          await controller.refreshHistory();
-        },
-        color: AppColors.primary,
-        child: ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: controller.historyList.length,
-          itemBuilder: (context, index) {
-            final historyItem = controller.historyList[index];
-            return _buildHistoryCard(historyItem, context);
-          },
+  Widget _buildSliverAppBar() {
+    return SliverAppBar(
+      expandedHeight: 140,
+      pinned: true,
+      backgroundColor: AppColors.primary,
+      elevation: 0,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back, color: Colors.white),
+        onPressed: () => Get.back(),
+      ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.delete_sweep, color: Colors.white),
+          onPressed: _confirmClearAll,
+          tooltip: 'Clear All',
         ),
-      );
-    });
+        const SizedBox(width: 8),
+      ],
+      flexibleSpace: FlexibleSpaceBar(
+        titlePadding: const EdgeInsets.symmetric(horizontal: 56, vertical: 16),
+        title: const Text(
+          'Analysis History',
+          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        background: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.primary, AppColors.secondary],
+            ),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(68, 16, 68, 40),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.history_edu, color: Colors.white, size: 24),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Text(
+                      'View your past analyses & results',
+                      style: TextStyle(color: Colors.white70, fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildEmptyHistory() {
@@ -75,65 +129,69 @@ class HistoryWidget extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const SizedBox(height: 100),
-            Container(
-              padding: const EdgeInsets.all(30),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.primary.withOpacity(0.1),
-                    AppColors.primary.withOpacity(0.05),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+            FadeInDown(
+              duration: const Duration(milliseconds: 600),
+              child: Container(
+                padding: const EdgeInsets.all(30),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.primary.withOpacity(0.1),
+                      AppColors.primary.withOpacity(0.05),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  shape: BoxShape.circle,
                 ),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.history_edu,
-                size: 100,
-                color: AppColors.primary.withOpacity(0.6),
+                child: Icon(
+                  Icons.history_edu,
+                  size: 100,
+                  color: AppColors.primary.withOpacity(0.6),
+                ),
               ),
             ),
             const SizedBox(height: 30),
-            Text(
-              'No Analysis History',
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textDark,
-                letterSpacing: -0.5,
+            FadeInUp(
+              delay: const Duration(milliseconds: 200),
+              child: Text(
+                'No Analysis History',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textDark,
+                  letterSpacing: -0.5,
+                ),
               ),
             ),
             const SizedBox(height: 15),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 40),
-              child: Text(
-                'Your analyzed news articles, images, and videos will appear here',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: AppColors.textLight,
-                  height: 1.5,
+            FadeInUp(
+              delay: const Duration(milliseconds: 300),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 40),
+                child: Text(
+                  'Your analyzed news articles, images, and videos will appear here',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 16, color: AppColors.textLight, height: 1.5),
                 ),
               ),
             ),
             const SizedBox(height: 40),
-            ElevatedButton.icon(
-              onPressed: () {
-                // Navigate to analyze screen
-                final homeScreen = Get.find<HomeScreen>();
-                // This would need proper navigation logic
-              },
-              icon: const Icon(Icons.analytics_outlined),
-              label: const Text('Start Analyzing'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
+            FadeInUp(
+              delay: const Duration(milliseconds: 400),
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Get.to(() => const AnalysisScreen());
+                },
+                icon: const Icon(Icons.analytics_outlined),
+                label: const Text('Start Analyzing'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  elevation: 2,
                 ),
-                elevation: 2,
               ),
             ),
             const SizedBox(height: 100),
@@ -143,7 +201,7 @@ class HistoryWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildHistoryCard(Map<String, dynamic> historyItem, BuildContext context) {
+  Widget _buildAnimatedHistoryCard(Map<String, dynamic> historyItem, int index) {
     final timestamp = DateTime.parse(historyItem['timestamp']);
     final verdict = historyItem['verdict'];
     final inputType = historyItem['inputType'];
@@ -182,295 +240,299 @@ class HistoryWidget extends StatelessWidget {
       }
     }
 
-    Color getVerdictBackground() {
+    Color getVerdictColor() {
       if (verdict.toString().toUpperCase().contains('FAKE')) {
-        return Colors.red.shade50;
+        return Colors.red;
       } else if (verdict.toString().toUpperCase().contains('REAL')) {
-        return Colors.green.shade50;
+        return Colors.green;
       } else {
-        return Colors.orange.shade50;
+        return Colors.orange;
       }
     }
 
-    Color getVerdictBorderColor() {
+    Gradient getCardGradient() {
       if (verdict.toString().toUpperCase().contains('FAKE')) {
-        return Colors.red.shade200;
+        return const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFF6B6B), Color(0xFFFF4757)],
+        );
       } else if (verdict.toString().toUpperCase().contains('REAL')) {
-        return Colors.green.shade200;
+        return const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF51CF66), Color(0xFF40C057)],
+        );
       } else {
-        return Colors.orange.shade200;
+        return const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFA94D), Color(0xFFFF922B)],
+        );
       }
     }
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: InkWell(
-        onTap: () {
-          _showHistoryDetails(historyItem);
-        },
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: getVerdictBorderColor(),
-              width: 1,
+    return GestureDetector(
+      onTap: () {
+        Get.to(() => HistoryDetailScreen(historyItem: historyItem));
+        // _showAnimatedHistoryDetails(historyItem);
+      },
+      child: Card(
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: InkWell(
+          onTap: () {
+            Get.to(() => HistoryDetailScreen(historyItem: historyItem));
+            // _showAnimatedHistoryDetails(historyItem);
+          },
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: getCardGradient(),
+              boxShadow: [
+                BoxShadow(
+                  color: getVerdictColor().withOpacity(0.3),
+                  blurRadius: 15,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header Section
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: getVerdictBackground(),
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(19),
-                    topRight: Radius.circular(19),
+            child: Stack(
+              children: [
+                // Decorative circles
+                Positioned(
+                  right: -20,
+                  top: -20,
+                  child: Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 5,
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        getInputTypeIcon(),
-                        color: AppColors.primary,
-                        size: 22,
-                      ),
+                Positioned(
+                  right: 30,
+                  bottom: -30,
+                  child: Container(
+                    width: 70,
+                    height: 70,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.1),
+                      shape: BoxShape.circle,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            getInputTypeLabel(),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textLight,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            inputValue.length > 40
-                                ? '${inputValue.substring(0, 40)}...'
-                                : inputValue,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textDark,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    PopupMenuButton(
-                      icon: Icon(
-                        Icons.more_vert,
-                        color: AppColors.textLight,
-                      ),
-                      itemBuilder: (context) => [
-                        const PopupMenuItem(
-                          value: 'delete',
-                          child: Row(
-                            children: [
-                              Icon(Icons.delete_outline, size: 20, color: Colors.red),
-                              SizedBox(width: 12),
-                              Text('Delete', style: TextStyle(color: Colors.red)),
-                            ],
-                          ),
-                        ),
-                      ],
-                      onSelected: (value) {
-                        if (value == 'delete') {
-                          _confirmDelete(historyItem['id']);
-                        }
-                      },
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-
-              // Content Section
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Verdict and Confidence Row
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: controller.getVerdictGradient(verdict),
-                            borderRadius: BorderRadius.circular(25),
-                            boxShadow: [
-                              BoxShadow(
-                                color: controller.getVerdictColor(verdict).withOpacity(0.3),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                controller.getVerdictIcon(verdict),
-                                size: 18,
-                                color: Colors.white,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                verdict.toUpperCase(),
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
+                Positioned(
+                  left: -30,
+                  bottom: 20,
+                  child: Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.08),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Header Section
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: controller.getConfidenceColor(confidence).withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(25),
-                              border: Border.all(
-                                color: controller.getConfidenceColor(confidence).withOpacity(0.3),
-                              ),
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(15),
                             ),
-                            child: Row(
+                            child: Icon(getInputTypeIcon(), color: Colors.white, size: 24),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Icon(
-                                  controller.getConfidenceIcon(confidence),
-                                  size: 16,
-                                  color: controller.getConfidenceColor(confidence),
-                                ),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Text(
-                                    controller.getConfidenceText(confidence),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: controller.getConfidenceColor(confidence),
-                                    ),
+                                Text(
+                                  getInputTypeLabel(),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.white.withOpacity(0.9),
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.5,
                                   ),
                                 ),
-                                if (confidenceScore > 0)
-                                  Text(
-                                    '${(confidenceScore * 100).toInt()}%',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                      color: controller.getConfidenceColor(confidence),
-                                    ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  inputValue.length > 35
+                                      ? '${inputValue.substring(0, 35)}...'
+                                      : inputValue,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
                                   ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ],
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Confidence Progress Bar
-                    if (confidenceScore > 0) ...[
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: LinearProgressIndicator(
-                          value: confidenceScore,
-                          backgroundColor: Colors.grey.shade200,
-                          color: controller.getConfidenceColor(confidence),
-                          minHeight: 6,
-                        ),
+                          PopupMenuButton(
+                            icon: Icon(Icons.more_vert, color: Colors.white.withOpacity(0.8)),
+                            color: Colors.white,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            itemBuilder: (context) => [
+                              const PopupMenuItem(
+                                value: 'delete',
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.delete_outline, size: 20, color: Colors.red),
+                                    SizedBox(width: 12),
+                                    Text('Delete', style: TextStyle(color: Colors.red)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                            onSelected: (value) {
+                              if (value == 'delete') {
+                                _confirmDelete(historyItem['id']);
+                              }
+                            },
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 12),
-                    ],
+                      const SizedBox(height: 20),
 
-                    // Date and Time
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.access_time,
-                          size: 14,
-                          color: AppColors.textLight,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          _formatDate(timestamp),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textLight,
+                      // Verdict and Confidence Row
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(25),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  controller.getVerdictIcon(verdict),
+                                  size: 18,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  verdict.toUpperCase(),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    controller.getConfidenceIcon(confidence),
+                                    size: 16,
+                                    color: Colors.white,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      controller.getConfidenceText(confidence),
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                  if (confidenceScore > 0)
+                                    Text(
+                                      '${(confidenceScore * 100).toInt()}%',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Confidence Progress Bar
+                      if (confidenceScore > 0) ...[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: LinearProgressIndicator(
+                            value: confidenceScore,
+                            backgroundColor: Colors.white.withOpacity(0.2),
+                            color: Colors.white,
+                            minHeight: 6,
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Container(
-                          width: 4,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: AppColors.textLight,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Icon(
-                          Icons.calendar_today,
-                          size: 12,
-                          color: AppColors.textLight,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          _formatTime(timestamp),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textLight,
-                          ),
-                        ),
+                        const SizedBox(height: 12),
                       ],
-                    ),
 
-                    const SizedBox(height: 12),
+                      // Date and Time
+                      Row(
+                        children: [
+                          Icon(Icons.access_time, size: 14, color: Colors.white.withOpacity(0.8)),
+                          const SizedBox(width: 6),
+                          Text(
+                            _formatDate(timestamp),
+                            style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.8)),
+                          ),
+                          const SizedBox(width: 12),
+                          Container(
+                            width: 4,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.5),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Icon(
+                            Icons.calendar_today,
+                            size: 12,
+                            color: Colors.white.withOpacity(0.8),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            _formatTime(timestamp),
+                            style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.8)),
+                          ),
+                        ],
+                      ),
 
-                    // View Details Button
-                    InkWell(
-                      onTap: () {
-                        _showHistoryDetails(historyItem);
-                      },
-                      child: Container(
+                      const SizedBox(height: 16),
+
+                      // View Details Button
+                      Container(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
@@ -480,290 +542,65 @@ class HistoryWidget extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.primary,
+                                color: Colors.white,
                               ),
                             ),
                             const SizedBox(width: 4),
-                            Icon(
-                              Icons.arrow_forward_ios,
-                              size: 12,
-                              color: AppColors.primary,
-                            ),
+                            Icon(Icons.arrow_forward_ios, size: 12, color: Colors.white),
                           ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _showHistoryDetails(Map<String, dynamic> historyItem) {
-    final timestamp = DateTime.parse(historyItem['timestamp']);
-    final verdict = historyItem['verdict'];
-    final inputType = historyItem['inputType'];
-    final inputValue = historyItem['inputValue'];
-    final confidence = historyItem['confidence'];
-    final explanation = historyItem['explanation'] ?? 'No detailed explanation available.';
-    final confidenceScore = historyItem['confidenceScore'] ?? 0.0;
-
-    Get.dialog(
-      Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(25),
-        ),
-        child: Container(
-          width: double.maxFinite,
-          constraints: BoxConstraints(
-            maxHeight: Get.height * 0.8,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Header with gradient
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: controller.getVerdictGradient(verdict),
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(24),
-                    topRight: Radius.circular(24),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(15),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        controller.getVerdictIcon(verdict),
-                        size: 50,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    Text(
-                      verdict.toUpperCase(),
-                      style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        controller.getConfidenceText(confidence),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Content
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Confidence Score
-                      if (confidenceScore > 0) ...[
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Confidence Score',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textDark,
-                              ),
-                            ),
-                            Text(
-                              '${(confidenceScore * 100).toInt()}%',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: controller.getConfidenceColor(confidence),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: LinearProgressIndicator(
-                            value: confidenceScore,
-                            backgroundColor: Colors.grey.shade200,
-                            color: controller.getConfidenceColor(confidence),
-                            minHeight: 8,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                      ],
-
-                      // Input Type
-                      _buildDetailRow(
-                        icon: Icons.category,
-                        label: 'Input Type',
-                        value: inputType.toUpperCase(),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Content
-                      _buildDetailRow(
-                        icon: Icons.content_copy,
-                        label: 'Content',
-                        value: inputValue,
-                        isLongText: true,
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Explanation
-                      _buildDetailRow(
-                        icon: Icons.info_outline,
-                        label: 'Analysis Explanation',
-                        value: explanation,
-                        isLongText: true,
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Date & Time
-                      _buildDetailRow(
-                        icon: Icons.calendar_today,
-                        label: 'Date & Time',
-                        value: _formatFullDateTime(timestamp),
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Close Button
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () => Get.back(),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            elevation: 2,
-                          ),
-                          child: const Text(
-                            'Close',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildDetailRow({
-    required IconData icon,
-    required String label,
-    required String value,
-    bool isLongText = false,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(
-            icon,
-            size: 18,
-            color: AppColors.primary,
-          ),
+  void _confirmClearAll() {
+    Get.dialog(
+      AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Clear All History'),
+        content: const Text(
+          'Are you sure you want to delete all analysis history? This action cannot be undone.',
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textLight,
-                  letterSpacing: 0.5,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textDark,
-                  height: isLongText ? 1.4 : 1,
-                ),
-                maxLines: isLongText ? 10 : 2,
-                overflow: isLongText ? TextOverflow.visible : TextOverflow.ellipsis,
-              ),
-            ],
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel', style: TextStyle(color: AppColors.textLight)),
           ),
-        ),
-      ],
+          TextButton(
+            onPressed: () {
+              Get.back();
+              controller.clearAllHistory();
+            },
+            child: const Text(
+              'Clear All',
+              style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   void _confirmDelete(String id) {
     Get.dialog(
       AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        title: const Text(
-          'Delete History',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Delete History', style: TextStyle(fontWeight: FontWeight.bold)),
         content: const Text(
           'Are you sure you want to delete this analysis record? This action cannot be undone.',
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.textLight,
-            ),
+            style: TextButton.styleFrom(foregroundColor: AppColors.textLight),
             child: const Text('Cancel'),
           ),
           TextButton(
@@ -771,9 +608,7 @@ class HistoryWidget extends StatelessWidget {
               Get.back();
               controller.deleteHistoryItem(id);
             },
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.red,
-            ),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('Delete'),
           ),
         ],
@@ -792,17 +627,25 @@ class HistoryWidget extends StatelessWidget {
     } else if (difference.inDays < 7) {
       return '${difference.inDays} days ago';
     } else {
-      // Format: "Jan 15, 2024"
       const months = [
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
       ];
       return '${months[date.month - 1]} ${date.day}, ${date.year}';
     }
   }
 
   String _formatTime(DateTime time) {
-    // Format: "3:30 PM"
     int hour = time.hour;
     int minute = time.minute;
     String period = hour >= 12 ? 'PM' : 'AM';
@@ -812,14 +655,20 @@ class HistoryWidget extends StatelessWidget {
   }
 
   String _formatFullDateTime(DateTime dateTime) {
-    // Format: "Monday, January 15, 2024 • 3:30 PM"
-    const weekdays = [
-      'Monday', 'Tuesday', 'Wednesday', 'Thursday',
-      'Friday', 'Saturday', 'Sunday'
-    ];
+    const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
 
     String weekday = weekdays[dateTime.weekday - 1];

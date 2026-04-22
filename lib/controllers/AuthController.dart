@@ -16,15 +16,20 @@ class AuthController extends GetxController {
   var userEmail = ''.obs;
   var userName = ''.obs;
   var userPhotoUrl = ''.obs;
-  var userData = Rxn<UserModel>(); // Observable user data
+  var currentUser = Rx<UserModel?>(null);
+  var userData = Rxn<UserModel>();
 
   final FirebaseAuth auth = FirebaseAuth.instance;
+
+  // Statistics
+  var totalAnalysis = 0.obs;
+  var credibilityScore = 0.obs;
+  var savedArticlesCount = 0.obs;
 
   @override
   void onInit() {
     super.onInit();
     _checkAuthStatus();
-
   }
 
   void _checkAuthStatus() {
@@ -35,26 +40,79 @@ class AuthController extends GetxController {
         userName.value = user.displayName ?? '';
         userPhotoUrl.value = user.photoURL ?? '';
 
-        // Fetch full user data from Firestore
+        await loadUserProfile();
         await fetchUserData(user.uid);
+        await loadUserStats();
       } else {
         isLoggedIn.value = false;
         userEmail.value = '';
         userName.value = '';
+        userPhotoUrl.value = '';
+        currentUser.value = null;
+        userData.value = null;
+        _resetStats();
       }
     });
   }
 
-  // Fetch user data from Firestore
+  void _resetStats() {
+    totalAnalysis.value = 0;
+    credibilityScore.value = 0;
+    savedArticlesCount.value = 0;
+  }
+
+  Future<void> loadUserStats() async {
+    try {
+      final user = auth.currentUser;
+      if (user != null) {
+        final stats = await _firestoreService.getUserStats(user.uid);
+        totalAnalysis.value = stats['totalAnalysis'] ?? 0;
+        credibilityScore.value = stats['credibilityScore'] ?? 0;
+        savedArticlesCount.value = stats['savedArticles'] ?? 0;
+      }
+    } catch (e) {
+      print('Error loading user stats: $e');
+    }
+  }
+
   Future<void> fetchUserData(String uid) async {
     try {
       final user = await _firestoreService.getUserData(uid);
       if (user != null) {
         userData.value = user;
         userName.value = user.name;
+        userEmail.value = user.email;
+        userPhotoUrl.value = user.photoUrl ?? '';
+        currentUser.value = user;
       }
     } catch (e) {
       print('Error fetching user data: $e');
+    }
+  }
+
+  Future<void> loadUserProfile() async {
+    try {
+      isLoading.value = true;
+      final user = FirebaseAuth.instance.currentUser;
+
+      if (user != null) {
+        final userDataFromFirestore = await _firestoreService.getUserData(user.uid);
+
+        if (userDataFromFirestore != null) {
+          currentUser.value = userDataFromFirestore;
+          userName.value = userDataFromFirestore.name;
+          userEmail.value = userDataFromFirestore.email;
+          userPhotoUrl.value = userDataFromFirestore.photoUrl ?? '';
+        } else {
+          userName.value = user.displayName ?? user.email?.split('@')[0] ?? 'User';
+          userEmail.value = user.email ?? '';
+          userPhotoUrl.value = user.photoURL ?? '';
+        }
+      }
+    } catch (e) {
+      print('Error loading user profile: $e');
+    } finally {
+      isLoading.value = false;
     }
   }
 
@@ -63,12 +121,16 @@ class AuthController extends GetxController {
     try {
       User? user = await _authService.signInWithEmail(email, password);
       if (user != null) {
+        await loadUserProfile();
+        await loadUserStats();
+
         Get.snackbar(
           'Success',
-          'Welcome back ${userData.value?.name ?? user.displayName?.split(' ')[0] ?? 'User'}!',
+          'Welcome back ${userName.value.split(' ')[0]}!',
           backgroundColor: AppColors.success,
           colorText: AppColors.white,
           duration: const Duration(seconds: 2),
+          snackPosition: SnackPosition.TOP,
         );
         Get.offAllNamed(AppRoutes.home);
       }
@@ -79,6 +141,7 @@ class AuthController extends GetxController {
         backgroundColor: AppColors.error,
         colorText: AppColors.white,
         duration: const Duration(seconds: 3),
+        snackPosition: SnackPosition.TOP,
       );
     } finally {
       isLoading.value = false;
@@ -90,12 +153,16 @@ class AuthController extends GetxController {
     try {
       User? user = await _authService.signUpWithEmail(email, password, name);
       if (user != null) {
+        await loadUserProfile();
+        await loadUserStats();
+
         Get.snackbar(
           'Success',
-          'Account created successfully! Welcome ${name}!',
+          'Account created successfully! Welcome ${name.split(' ')[0]}!',
           backgroundColor: AppColors.success,
           colorText: AppColors.white,
           duration: const Duration(seconds: 2),
+          snackPosition: SnackPosition.TOP,
         );
         Get.offAllNamed(AppRoutes.home);
       }
@@ -106,39 +173,12 @@ class AuthController extends GetxController {
         backgroundColor: AppColors.error,
         colorText: AppColors.white,
         duration: const Duration(seconds: 3),
+        snackPosition: SnackPosition.TOP,
       );
     } finally {
       isLoading.value = false;
     }
   }
-  //
-  // // Google Sign-In Method
-  // Future<void> signInWithGoogle() async {
-  //   isLoading.value = true;
-  //   try {
-  //     User? user = await _authService.signInWithGoogle();
-  //     if (user != null) {
-  //       Get.snackbar(
-  //         'Success',
-  //         'Welcome ${user.displayName?.split(' ')[0] ?? 'User'}!',
-  //         backgroundColor: AppColors.success,
-  //         colorText: AppColors.white,
-  //         duration: const Duration(seconds: 2),
-  //       );
-  //       Get.offAllNamed(AppRoutes.home);
-  //     }
-  //   } catch (e) {
-  //     Get.snackbar(
-  //       'Error',
-  //       _getErrorMessage(e),
-  //       backgroundColor: AppColors.error,
-  //       colorText: AppColors.white,
-  //       duration: const Duration(seconds: 3),
-  //     );
-  //   } finally {
-  //     isLoading.value = false;
-  //   }
-  // }
 
   Future<void> resetPassword(String email) async {
     isLoading.value = true;
@@ -151,6 +191,7 @@ class AuthController extends GetxController {
         backgroundColor: AppColors.success,
         colorText: AppColors.white,
         duration: const Duration(seconds: 3),
+        snackPosition: SnackPosition.TOP,
       );
     } catch (e) {
       Get.snackbar(
@@ -159,6 +200,7 @@ class AuthController extends GetxController {
         backgroundColor: AppColors.error,
         colorText: AppColors.white,
         duration: const Duration(seconds: 3),
+        snackPosition: SnackPosition.TOP,
       );
     } finally {
       isLoading.value = false;
@@ -171,6 +213,11 @@ class AuthController extends GetxController {
       isLoggedIn.value = false;
       userEmail.value = '';
       userName.value = '';
+      userPhotoUrl.value = '';
+      currentUser.value = null;
+      userData.value = null;
+      _resetStats();
+
       Get.offAllNamed(AppRoutes.login);
       Get.snackbar(
         'Signed Out',
@@ -178,6 +225,7 @@ class AuthController extends GetxController {
         backgroundColor: AppColors.primary,
         colorText: AppColors.white,
         duration: const Duration(seconds: 2),
+        snackPosition: SnackPosition.TOP,
       );
     } catch (e) {
       Get.snackbar(
@@ -185,28 +233,30 @@ class AuthController extends GetxController {
         'Failed to sign out. Please try again.',
         backgroundColor: AppColors.error,
         colorText: AppColors.white,
+        snackPosition: SnackPosition.TOP,
       );
     }
   }
 
-  // Update user profile
-  Future<void> updateUserProfile({
-    String? name,
-    String? phoneNumber,
-    String? photoUrl,
-  }) async {
+  Future<void> updateUserProfile({String? name, String? phoneNumber, String? photoUrl}) async {
     isLoading.value = true;
     try {
       final currentUser = auth.currentUser;
       if (currentUser != null) {
         Map<String, dynamic> updateData = {};
 
-        if (name != null) {
+        if (name != null && name.isNotEmpty) {
           await currentUser.updateDisplayName(name);
           updateData['name'] = name;
+          userName.value = name;
         }
-        if (phoneNumber != null) updateData['phoneNumber'] = phoneNumber;
-        if (photoUrl != null) updateData['photoUrl'] = photoUrl;
+        if (phoneNumber != null && phoneNumber.isNotEmpty) {
+          updateData['phoneNumber'] = phoneNumber;
+        }
+        if (photoUrl != null && photoUrl.isNotEmpty) {
+          updateData['photoUrl'] = photoUrl;
+          userPhotoUrl.value = photoUrl;
+        }
 
         if (updateData.isNotEmpty) {
           await _firestoreService.updateUserData(currentUser.uid, updateData);
@@ -217,6 +267,7 @@ class AuthController extends GetxController {
             'Profile updated successfully!',
             backgroundColor: AppColors.success,
             colorText: AppColors.white,
+            snackPosition: SnackPosition.TOP,
           );
         }
       }
@@ -226,6 +277,7 @@ class AuthController extends GetxController {
         'Failed to update profile: $e',
         backgroundColor: AppColors.error,
         colorText: AppColors.white,
+        snackPosition: SnackPosition.TOP,
       );
     } finally {
       isLoading.value = false;

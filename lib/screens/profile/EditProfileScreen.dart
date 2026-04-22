@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../controllers/ProfileController.dart';
 import '../../utils/app_colors.dart';
 
@@ -28,10 +29,7 @@ class EditProfileScreen extends StatelessWidget {
             onPressed: _saveProfile,
             child: const Text(
               'Save',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -56,40 +54,38 @@ class EditProfileScreen extends StatelessWidget {
 
   Widget _buildProfileImage() {
     return GestureDetector(
-      onTap: () => _showImagePickerOptions(),
+      // onTap: () => _showImagePickerOptions(),
       child: Stack(
         alignment: Alignment.bottomRight,
         children: [
-          Obx(() => CircleAvatar(
-            radius: 70,
-            backgroundColor: AppColors.primary.withOpacity(0.1),
-            backgroundImage: controller.userPhotoUrl.value.isNotEmpty
-                ? NetworkImage(controller.userPhotoUrl.value)
-                : null,
-            child: controller.userPhotoUrl.value.isEmpty
-                ? Text(
-              controller.getInitials(),
-              style: const TextStyle(
-                fontSize: 50,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primary,
-              ),
-            )
-                : null,
-          )),
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.white, width: 2),
-            ),
-            child: const Icon(
-              Icons.camera_alt,
-              color: AppColors.white,
-              size: 20,
+          Obx(
+            () => CircleAvatar(
+              radius: 70,
+              backgroundColor: AppColors.primary.withOpacity(0.1),
+              backgroundImage: controller.userPhotoUrl.value.isNotEmpty
+                  ? NetworkImage(controller.userPhotoUrl.value)
+                  : null,
+              child: controller.userPhotoUrl.value.isEmpty
+                  ? Text(
+                      controller.getInitials(),
+                      style: const TextStyle(
+                        fontSize: 50,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    )
+                  : null,
             ),
           ),
+          // Container(
+          //   padding: const EdgeInsets.all(8),
+          //   decoration: BoxDecoration(
+          //     color: AppColors.primary,
+          //     shape: BoxShape.circle,
+          //     border: Border.all(color: AppColors.white, width: 2),
+          //   ),
+          //   child: const Icon(Icons.camera_alt, color: AppColors.white, size: 20),
+          // ),
         ],
       ),
     );
@@ -133,9 +129,12 @@ class EditProfileScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.calendar_today, color: AppColors.primary),
             title: const Text('Member Since'),
-            subtitle: Obx(() => Text(
-              controller.authController.userData.value?.createdAt.toString().split(' ')[0] ?? '2024',
-            )),
+            subtitle: Obx(
+              () => Text(
+                controller.authController.userData.value?.createdAt.toString().split(' ')[0] ??
+                    '2024',
+              ),
+            ),
           ),
         ],
       ),

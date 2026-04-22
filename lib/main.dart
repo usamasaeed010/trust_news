@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trust_news/controllers/AuthController.dart';
+import 'package:trust_news/controllers/NewsAnalysisController.dart';
 import 'package:trust_news/routes/app_route.dart';
 import 'package:trust_news/utils/app_colors.dart';
 import 'firebase_options.dart';
@@ -15,9 +16,7 @@ void main() async {
 
   try {
     // Initialize Firebase with better error handling
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     print('Firebase initialized successfully');
   } catch (e) {
     print('Error initializing Firebase: $e');
@@ -41,6 +40,10 @@ class MyApp extends StatelessWidget {
       Get.put(AuthController());
     }
 
+    if (!Get.isRegistered<NewsAnalysisController>()) {
+      Get.put(NewsAnalysisController());
+    }
+
     return GetMaterialApp(
       title: 'Fake News Detector',
       theme: ThemeData(
@@ -58,12 +61,9 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
         return ScrollConfiguration(
-          behavior: ScrollConfiguration.of(context).copyWith(
-            dragDevices: {
-              PointerDeviceKind.touch,
-              PointerDeviceKind.mouse,
-            },
-          ),
+          behavior: ScrollConfiguration.of(
+            context,
+          ).copyWith(dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse}),
           child: child!,
         );
       },

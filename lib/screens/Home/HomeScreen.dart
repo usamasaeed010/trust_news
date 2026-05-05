@@ -1,98 +1,136 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
-import '../../controllers/AuthController.dart';
 import '../../utils/app_colors.dart';
-import '../profile/ProfileScreen.dart';
+import '../History/HistoryScreen.dart';
+import '../settings/SettingsScreen.dart';
 import 'HomeWidget.dart';
 
-class HomeScreen extends StatelessWidget {
-  HomeScreen({super.key});
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
 
-  final AuthController authController = Get.find();
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
+
+  late final List<Widget> _pages = [
+    HomeScreenWidget(onOpenHistory: () => _onItemTapped(1)),
+    HistoryScreen(showBackButton: false),
+    const SettingsScreen(),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text(
-          'Fake News Detector',
-          style: TextStyle(color: AppColors.textDark, fontSize: 20, fontWeight: FontWeight.bold),
+      body: IndexedStack(index: _selectedIndex, children: _pages),
+      bottomNavigationBar: _buildUniqueBottomBar(),
+    );
+  }
+
+  Widget _buildUniqueBottomBar() {
+    const items = [
+      _NavItemData(icon: Icons.home_filled, label: 'Home'),
+      _NavItemData(icon: Icons.history, label: 'History'),
+      _NavItemData(icon: Icons.settings_rounded, label: 'Settings'),
+    ];
+
+    return SafeArea(
+      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withOpacity(0.18),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
+          border: Border.all(color: AppColors.primary.withOpacity(0.08)),
         ),
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        centerTitle: false,
-        actions: [
-          // Profile Icon Button
-          Obx(
-            () => IconButton(
-              icon: Container(
-                padding: const EdgeInsets.all(2),
+        child: Row(
+          children: List.generate(items.length, (index) {
+            final isSelected = _selectedIndex == index;
+            final item = items[index];
+
+            return Expanded(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOutCubic,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.primary, width: 2),
-                ),
-                child: ClipOval(
-                  child: authController.userPhotoUrl.value.isNotEmpty
-                      ? Image.network(
-                          authController.userPhotoUrl.value,
-                          width: 30,
-                          height: 30,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return const Icon(Icons.person, size: 26, color: AppColors.primary);
-                          },
+                  borderRadius: BorderRadius.circular(16),
+                  gradient: isSelected
+                      ? const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [AppColors.primary, AppColors.secondary],
                         )
-                      : const Icon(Icons.person, size: 26, color: AppColors.primary),
+                      : null,
+                  color: isSelected ? null : Colors.transparent,
+                ),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => _onItemTapped(index),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          item.icon,
+                          size: 22,
+                          color: isSelected
+                              ? Colors.white
+                              : AppColors.textLight,
+                        ),
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 250),
+                          curve: Curves.easeOut,
+                          child: isSelected
+                              ? Padding(
+                                  padding: const EdgeInsets.only(left: 8),
+                                  child: Text(
+                                    item.label,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              onPressed: () {
-                Get.to(() => const ProfileScreen());
-              },
-              tooltip: 'Profile',
-            ),
-          ),
-
-          // Notifications Icon
-
-          // Logout Icon
-          IconButton(
-            icon: const Icon(Icons.logout, color: AppColors.error),
-            onPressed: () {
-              _showLogoutDialog();
-            },
-            tooltip: 'Sign Out',
-          ),
-        ],
-      ),
-      body: const HomeScreenWidget(),
-    );
-  }
-
-  void _showLogoutDialog() {
-    Get.dialog(
-      AlertDialog(
-        title: const Text('Sign Out'),
-        content: const Text('Are you sure you want to sign out?'),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textLight)),
-          ),
-          TextButton(
-            onPressed: () {
-              Get.back();
-              authController.signOut();
-            },
-            child: const Text(
-              'Sign Out',
-              style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
+            );
+          }),
+        ),
       ),
     );
   }
+
+  void _onItemTapped(int index) {
+    if (_selectedIndex == index) {
+      return;
+    }
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+}
+
+class _NavItemData {
+  final IconData icon;
+  final String label;
+
+  const _NavItemData({required this.icon, required this.label});
 }

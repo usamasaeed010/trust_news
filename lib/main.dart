@@ -12,7 +12,8 @@ import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await GetStorage.init();
+  await GetStorage.init(
+  );
 
   try {
     // Initialize Firebase with better error handling

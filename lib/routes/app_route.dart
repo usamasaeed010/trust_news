@@ -25,8 +25,8 @@ class AppRoutes {
     GetPage(name: login, page: () => LoginScreen()),
     GetPage(name: signup, page: () => SignupScreen()),
     GetPage(name: forgotPassword, page: () => ForgotPasswordScreen()),
-    GetPage(name: home, page: () => HomeScreen()),
-    GetPage(name: profile, page: () =>  ProfileScreen()), // Add this
-    GetPage(name: editProfile, page: () =>  EditProfileScreen()), // Add this
+    GetPage(name: home, page: () => const HomeScreen()),
+    GetPage(name: profile, page: () => ProfileScreen()), // Add this
+    GetPage(name: editProfile, page: () => EditProfileScreen()), // Add this
   ];
 }

@@ -8,8 +8,9 @@ import '../../utils/app_colors.dart';
 
 class HistoryScreen extends StatelessWidget {
   final NewsAnalysisController controller = Get.find<NewsAnalysisController>();
+  final bool showBackButton;
 
-  HistoryScreen({super.key});
+  HistoryScreen({super.key, this.showBackButton = true});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +23,8 @@ class HistoryScreen extends StatelessWidget {
           slivers: [
             _buildSliverAppBar(),
             Obx(() {
-              if (controller.isLoading.value && controller.historyList.isEmpty) {
+              if (controller.isLoading.value &&
+                  controller.historyList.isEmpty) {
                 return const SliverFillRemaining(
                   child: Center(
                     child: Column(
@@ -30,7 +32,10 @@ class HistoryScreen extends StatelessWidget {
                       children: [
                         CircularProgressIndicator(color: AppColors.primary),
                         SizedBox(height: 16),
-                        Text('Loading history...', style: TextStyle(color: AppColors.textLight)),
+                        Text(
+                          'Loading history...',
+                          style: TextStyle(color: AppColors.textLight),
+                        ),
                       ],
                     ),
                   ),
@@ -48,7 +53,10 @@ class HistoryScreen extends StatelessWidget {
                     delay: Duration(milliseconds: 100 + (index * 50)),
                     duration: const Duration(milliseconds: 500),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       child: _buildAnimatedHistoryCard(historyItem, index),
                     ),
                   );
@@ -62,28 +70,37 @@ class HistoryScreen extends StatelessWidget {
   }
 
   Widget _buildSliverAppBar() {
+    final double titleHorizontalPadding = showBackButton ? 56 : 20;
+
     return SliverAppBar(
-      expandedHeight: 140,
+      expandedHeight: 165,
       pinned: true,
       backgroundColor: AppColors.primary,
       elevation: 0,
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: Colors.white),
-        onPressed: () => Get.back(),
-      ),
+      automaticallyImplyLeading: showBackButton,
+      leading: showBackButton
+          ? IconButton(
+              icon: const Icon(Icons.arrow_back, color: Colors.white),
+              onPressed: () => Get.back(),
+            )
+          : null,
       actions: [
         IconButton(
           icon: const Icon(Icons.delete_sweep, color: Colors.white),
           onPressed: _confirmClearAll,
           tooltip: 'Clear All',
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 6),
       ],
       flexibleSpace: FlexibleSpaceBar(
-        titlePadding: const EdgeInsets.symmetric(horizontal: 56, vertical: 16),
+        titlePadding: EdgeInsets.fromLTRB(titleHorizontalPadding, 0, 20, 16),
         title: const Text(
           'Analysis History',
-          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 19,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         background: Container(
           decoration: BoxDecoration(
@@ -95,8 +112,9 @@ class HistoryScreen extends StatelessWidget {
           ),
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(68, 16, 68, 40),
+              padding: EdgeInsets.fromLTRB(titleHorizontalPadding, 16, 20, 56),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     padding: const EdgeInsets.all(10),
@@ -104,13 +122,21 @@ class HistoryScreen extends StatelessWidget {
                       color: Colors.white.withOpacity(0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.history_edu, color: Colors.white, size: 24),
+                    child: const Icon(
+                      Icons.history_edu_outlined,
+                      color: Colors.white,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Text(
-                      'View your past analyses & results',
-                      style: TextStyle(color: Colors.white70, fontSize: 13),
+                      'Track your past analysis results in one place',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                        height: 1.3,
+                      ),
                     ),
                   ),
                 ],
@@ -172,7 +198,11 @@ class HistoryScreen extends StatelessWidget {
                 child: Text(
                   'Your analyzed news articles, images, and videos will appear here',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16, color: AppColors.textLight, height: 1.5),
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppColors.textLight,
+                    height: 1.5,
+                  ),
                 ),
               ),
             ),
@@ -188,8 +218,13 @@ class HistoryScreen extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 30,
+                    vertical: 15,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
                   elevation: 2,
                 ),
               ),
@@ -201,7 +236,10 @@ class HistoryScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAnimatedHistoryCard(Map<String, dynamic> historyItem, int index) {
+  Widget _buildAnimatedHistoryCard(
+    Map<String, dynamic> historyItem,
+    int index,
+  ) {
     final timestamp = DateTime.parse(historyItem['timestamp']);
     final verdict = historyItem['verdict'];
     final inputType = historyItem['inputType'];
@@ -351,7 +389,11 @@ class HistoryScreen extends StatelessWidget {
                               color: Colors.white.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(15),
                             ),
-                            child: Icon(getInputTypeIcon(), color: Colors.white, size: 24),
+                            child: Icon(
+                              getInputTypeIcon(),
+                              color: Colors.white,
+                              size: 24,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -384,17 +426,29 @@ class HistoryScreen extends StatelessWidget {
                             ),
                           ),
                           PopupMenuButton(
-                            icon: Icon(Icons.more_vert, color: Colors.white.withOpacity(0.8)),
+                            icon: Icon(
+                              Icons.more_vert,
+                              color: Colors.white.withOpacity(0.8),
+                            ),
                             color: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                             itemBuilder: (context) => [
                               const PopupMenuItem(
                                 value: 'delete',
                                 child: Row(
                                   children: [
-                                    Icon(Icons.delete_outline, size: 20, color: Colors.red),
+                                    Icon(
+                                      Icons.delete_outline,
+                                      size: 20,
+                                      color: Colors.red,
+                                    ),
                                     SizedBox(width: 12),
-                                    Text('Delete', style: TextStyle(color: Colors.red)),
+                                    Text(
+                                      'Delete',
+                                      style: TextStyle(color: Colors.red),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -413,7 +467,10 @@ class HistoryScreen extends StatelessWidget {
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(25),
@@ -442,7 +499,10 @@ class HistoryScreen extends StatelessWidget {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.white.withOpacity(0.15),
                                 borderRadius: BorderRadius.circular(25),
@@ -500,11 +560,18 @@ class HistoryScreen extends StatelessWidget {
                       // Date and Time
                       Row(
                         children: [
-                          Icon(Icons.access_time, size: 14, color: Colors.white.withOpacity(0.8)),
+                          Icon(
+                            Icons.access_time,
+                            size: 14,
+                            color: Colors.white.withOpacity(0.8),
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             _formatDate(timestamp),
-                            style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.8)),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white.withOpacity(0.8),
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Container(
@@ -524,7 +591,10 @@ class HistoryScreen extends StatelessWidget {
                           const SizedBox(width: 6),
                           Text(
                             _formatTime(timestamp),
-                            style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.8)),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white.withOpacity(0.8),
+                            ),
                           ),
                         ],
                       ),
@@ -546,7 +616,11 @@ class HistoryScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 4),
-                            Icon(Icons.arrow_forward_ios, size: 12, color: Colors.white),
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              size: 12,
+                              color: Colors.white,
+                            ),
                           ],
                         ),
                       ),
@@ -572,7 +646,10 @@ class HistoryScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textLight)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: AppColors.textLight),
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -581,7 +658,10 @@ class HistoryScreen extends StatelessWidget {
             },
             child: const Text(
               'Clear All',
-              style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: AppColors.error,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -593,7 +673,10 @@ class HistoryScreen extends StatelessWidget {
     Get.dialog(
       AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Delete History', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Delete History',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         content: const Text(
           'Are you sure you want to delete this analysis record? This action cannot be undone.',
         ),
@@ -655,7 +738,15 @@ class HistoryScreen extends StatelessWidget {
   }
 
   String _formatFullDateTime(DateTime dateTime) {
-    const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const weekdays = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
     const months = [
       'January',
       'February',

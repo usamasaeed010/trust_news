@@ -7,13 +7,16 @@ import '../../controllers/AuthController.dart';
 import '../../utils/app_colors.dart';
 
 class HomeScreenWidget extends StatefulWidget {
-  const HomeScreenWidget({super.key});
+  final VoidCallback? onOpenHistory;
+
+  const HomeScreenWidget({super.key, this.onOpenHistory});
 
   @override
   State<HomeScreenWidget> createState() => _HomeScreenWidgetState();
 }
 
-class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProviderStateMixin {
+class _HomeScreenWidgetState extends State<HomeScreenWidget>
+    with TickerProviderStateMixin {
   final AuthController authController = Get.find<AuthController>();
 
   late AnimationController _fadeController;
@@ -35,7 +38,10 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
   }
 
   void _initAnimations() {
-    _fadeController = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+    _fadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
     _fadeAnimation = Tween<double>(
       begin: 0.0,
       end: 1.0,
@@ -45,30 +51,33 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _scaleAnimation = Tween<double>(
-      begin: 0.9,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _scaleController, curve: Curves.easeOutBack));
+    _scaleAnimation = Tween<double>(begin: 0.9, end: 1.0).animate(
+      CurvedAnimation(parent: _scaleController, curve: Curves.easeOutBack),
+    );
 
     // Animation for Analyze News card
     _analyzeCardController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _analyzeCardAnimation = Tween<double>(
-      begin: 0,
-      end: 1,
-    ).animate(CurvedAnimation(parent: _analyzeCardController, curve: Curves.easeOutCubic));
+    _analyzeCardAnimation = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(
+        parent: _analyzeCardController,
+        curve: Curves.easeOutCubic,
+      ),
+    );
 
     // Animation for History card
     _historyCardController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _historyCardAnimation = Tween<double>(
-      begin: 0,
-      end: 1,
-    ).animate(CurvedAnimation(parent: _historyCardController, curve: Curves.easeOutCubic));
+    _historyCardAnimation = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(
+        parent: _historyCardController,
+        curve: Curves.easeOutCubic,
+      ),
+    );
 
     _fadeController.forward();
     _scaleController.forward();
@@ -91,9 +100,9 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Obx(() {
+    return SafeArea(
+      bottom: false,
+      child: Obx(() {
         if (authController.isLoading.value) {
           return const Center(
             child: Column(
@@ -101,7 +110,10 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
               children: [
                 CircularProgressIndicator(),
                 SizedBox(height: 16),
-                Text('Loading your dashboard...', style: TextStyle(color: AppColors.textLight)),
+                Text(
+                  'Loading your dashboard...',
+                  style: TextStyle(color: AppColors.textLight),
+                ),
               ],
             ),
           );
@@ -115,21 +127,21 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
           color: AppColors.primary,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
             child: FadeTransition(
               opacity: _fadeAnimation,
               child: ScaleTransition(
                 scale: _scaleAnimation,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min, // Add this to prevent overflow
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     _buildWelcomeCard(),
-                    const SizedBox(height: 24), // Reduced from 32
+                    const SizedBox(height: 24),
                     _buildVerticalActionCards(),
-                    const SizedBox(height: 20), // Reduced from 24
+                    const SizedBox(height: 20),
                     _buildMotivationalQuote(),
-                    const SizedBox(height: 20), // Add bottom padding
+                    const SizedBox(height: 20),
                   ],
                 ),
               ),
@@ -240,7 +252,11 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                 ),
                 child: const Row(
                   children: [
-                    Icon(Icons.verified_outlined, color: Colors.white, size: 18), // Reduced from 20
+                    Icon(
+                      Icons.verified_outlined,
+                      color: Colors.white,
+                      size: 18,
+                    ), // Reduced from 20
                     SizedBox(width: 10), // Reduced from 12
                     Expanded(
                       child: Text(
@@ -272,7 +288,10 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
           builder: (context, child) {
             return Transform.translate(
               offset: Offset(0, 50 * (1 - _analyzeCardAnimation.value)),
-              child: Opacity(opacity: _analyzeCardAnimation.value, child: child),
+              child: Opacity(
+                opacity: _analyzeCardAnimation.value,
+                child: child,
+              ),
             );
           },
           child: MouseRegion(
@@ -319,10 +338,14 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                         children: [
                           // Icon Section
                           Container(
-                            padding: const EdgeInsets.all(12), // Reduced from 16
+                            padding: const EdgeInsets.all(
+                              12,
+                            ), // Reduced from 16
                             decoration: BoxDecoration(
                               color: Colors.white.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(14), // Reduced from 16
+                              borderRadius: BorderRadius.circular(
+                                14,
+                              ), // Reduced from 16
                             ),
                             child: const Icon(
                               Icons.search_outlined,
@@ -362,7 +385,9 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                                   ), // Reduced padding
                                   decoration: BoxDecoration(
                                     color: Colors.white.withOpacity(0.2),
-                                    borderRadius: BorderRadius.circular(16), // Reduced from 20
+                                    borderRadius: BorderRadius.circular(
+                                      16,
+                                    ), // Reduced from 20
                                   ),
                                   child: const Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -416,7 +441,10 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
           builder: (context, child) {
             return Transform.translate(
               offset: Offset(0, 50 * (1 - _historyCardAnimation.value)),
-              child: Opacity(opacity: _historyCardAnimation.value, child: child),
+              child: Opacity(
+                opacity: _historyCardAnimation.value,
+                child: child,
+              ),
             );
           },
           child: MouseRegion(
@@ -463,10 +491,14 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                         children: [
                           // Icon Section
                           Container(
-                            padding: const EdgeInsets.all(12), // Reduced from 16
+                            padding: const EdgeInsets.all(
+                              12,
+                            ), // Reduced from 16
                             decoration: BoxDecoration(
                               color: Colors.white.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(14), // Reduced from 16
+                              borderRadius: BorderRadius.circular(
+                                14,
+                              ), // Reduced from 16
                             ),
                             child: const Icon(
                               Icons.history_outlined,
@@ -506,7 +538,9 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                                   ), // Reduced padding
                                   decoration: BoxDecoration(
                                     color: Colors.white.withOpacity(0.2),
-                                    borderRadius: BorderRadius.circular(16), // Reduced from 20
+                                    borderRadius: BorderRadius.circular(
+                                      16,
+                                    ), // Reduced from 20
                                   ),
                                   child: const Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -564,7 +598,10 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
       builder: (context, double value, child) {
         return Opacity(
           opacity: value,
-          child: Transform.translate(offset: Offset(0, 20 * (1 - value)), child: child),
+          child: Transform.translate(
+            offset: Offset(0, 20 * (1 - value)),
+            child: child,
+          ),
         );
       },
       child: Container(
@@ -634,6 +671,10 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
 
   void _navigateToHistory() async {
     await Future.delayed(const Duration(milliseconds: 100));
+    if (widget.onOpenHistory != null) {
+      widget.onOpenHistory!();
+      return;
+    }
     Get.to(() => HistoryScreen(), transition: Transition.rightToLeft);
   }
 }

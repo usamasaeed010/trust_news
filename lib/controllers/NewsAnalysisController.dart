@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -85,7 +87,10 @@ class NewsAnalysisController extends GetxController {
     }
 
     final ImagePicker picker = ImagePicker();
-    final XFile? image = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+    final XFile? image = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+    );
 
     if (image != null) {
       selectedImagePath.value = image.path;
@@ -164,24 +169,10 @@ class NewsAnalysisController extends GetxController {
       final result = await analysisFn();
       if (result.success) {
         analysisResult.value = result;
-
-        // Save to local storage
-        await _storageService.saveAnalysis(result, inputType, inputValue);
-
-        // Update Firebase stats (only once)
-        await _updateUserStats(result);
-
-        // Save analysis to Firestore (only once)
-        await _saveAnalysisToFirestore(result, inputType, inputValue);
-
-        // Refresh history list
-        loadHistory();
-
-        // Refresh user profile to update dashboard
-        await _authController.loadUserProfile();
-        await _authController.loadUserStats();
-
         _showSuccess(result);
+
+        // Run post-analysis persistence in background so UI/result screen is instant.
+        unawaited(_runPostAnalysisTasks(result, inputType, inputValue));
       } else {
         _showError('Analysis failed');
       }
@@ -190,6 +181,40 @@ class NewsAnalysisController extends GetxController {
       _showError(errorMessage.value);
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  Future<void> _runPostAnalysisTasks(
+    AnalysisResponse result,
+    String inputType,
+    String inputValue,
+  ) async {
+    try {
+      await _storageService.saveAnalysis(result, inputType, inputValue);
+      loadHistory();
+    } catch (e) {
+      print('Error saving local analysis: $e');
+    }
+
+    try {
+      await _updateUserStats(result);
+    } catch (e) {
+      print('Error updating user stats: $e');
+    }
+
+    try {
+      await _saveAnalysisToFirestore(result, inputType, inputValue);
+    } catch (e) {
+      print('Error saving to Firestore: $e');
+    }
+
+    try {
+      await Future.wait([
+        _authController.loadUserProfile(),
+        _authController.loadUserStats(),
+      ]);
+    } catch (e) {
+      print('Error refreshing profile/stats: $e');
     }
   }
 
@@ -205,18 +230,26 @@ class NewsAnalysisController extends GetxController {
 
         if (userData != null) {
           // Calculate new credibility score based on analysis
-          int newCredibilityScore = _calculateCredibilityScore(userData.credibilityScore, result);
+          int newCredibilityScore = _calculateCredibilityScore(
+            userData.credibilityScore,
+            result,
+          );
 
           // Update user stats - only increment once
           await _firestoreService.updateUserData(uid, {
             'totalAnalysis': FieldValue.increment(1),
             'credibilityScore': newCredibilityScore,
             'stats.articlesAnalyzed': FieldValue.increment(1),
-            'stats.accuracyScore': _calculateAccuracyScore(userData.stats, result),
+            'stats.accuracyScore': _calculateAccuracyScore(
+              userData.stats,
+              result,
+            ),
             'lastAnalysisAt': FieldValue.serverTimestamp(),
           });
 
-          print('User stats updated successfully. New total: ${userData.totalAnalysis + 1}');
+          print(
+            'User stats updated successfully. New total: ${userData.totalAnalysis + 1}',
+          );
         }
       }
     } catch (e) {
@@ -250,18 +283,26 @@ class NewsAnalysisController extends GetxController {
   }
 
   // Calculate accuracy score
-  double _calculateAccuracyScore(Map<String, dynamic> currentStats, AnalysisResponse result) {
+  double _calculateAccuracyScore(
+    Map<String, dynamic> currentStats,
+    AnalysisResponse result,
+  ) {
     double currentAccuracy = (currentStats['accuracyScore'] ?? 0.0).toDouble();
     int totalAnalyses = (currentStats['articlesAnalyzed'] ?? 0) + 1;
 
     double newAccuracy = currentAccuracy;
 
-    if (result.verdict.toUpperCase().contains('REAL') && result.confidence == 'HIGH') {
-      newAccuracy = ((currentAccuracy * (totalAnalyses - 1)) + 100) / totalAnalyses;
-    } else if (result.verdict.toUpperCase().contains('FAKE') && result.confidence == 'HIGH') {
-      newAccuracy = ((currentAccuracy * (totalAnalyses - 1)) + 90) / totalAnalyses;
+    if (result.verdict.toUpperCase().contains('REAL') &&
+        result.confidence == 'HIGH') {
+      newAccuracy =
+          ((currentAccuracy * (totalAnalyses - 1)) + 100) / totalAnalyses;
+    } else if (result.verdict.toUpperCase().contains('FAKE') &&
+        result.confidence == 'HIGH') {
+      newAccuracy =
+          ((currentAccuracy * (totalAnalyses - 1)) + 90) / totalAnalyses;
     } else {
-      newAccuracy = ((currentAccuracy * (totalAnalyses - 1)) + 70) / totalAnalyses;
+      newAccuracy =
+          ((currentAccuracy * (totalAnalyses - 1)) + 70) / totalAnalyses;
     }
 
     return newAccuracy.roundToDouble();
@@ -288,7 +329,9 @@ class NewsAnalysisController extends GetxController {
               ? result.realPercentage
               : result.fakePercentage,
           'title': inputType == 'text'
-              ? (inputValue.length > 50 ? '${inputValue.substring(0, 50)}...' : inputValue)
+              ? (inputValue.length > 50
+                    ? '${inputValue.substring(0, 50)}...'
+                    : inputValue)
               : '${result.verdict.toUpperCase()} Analysis',
           'summary': result.summary,
           'explanation': result.redFlags.isNotEmpty
@@ -338,7 +381,10 @@ class NewsAnalysisController extends GetxController {
         title: const Text('Clear History'),
         content: const Text('Are you sure you want to clear all history?'),
         actions: [
-          TextButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Get.back(result: false),
+            child: const Text('Cancel'),
+          ),
           TextButton(
             onPressed: () => Get.back(result: true),
             child: const Text('Clear', style: TextStyle(color: Colors.red)),

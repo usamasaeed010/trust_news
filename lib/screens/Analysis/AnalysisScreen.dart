@@ -51,7 +51,11 @@ class AnalysisScreen extends StatelessWidget {
         titlePadding: const EdgeInsets.symmetric(horizontal: 56, vertical: 16),
         title: const Text(
           'Verify News Credibility',
-          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         background: Container(
           decoration: BoxDecoration(
@@ -72,7 +76,11 @@ class AnalysisScreen extends StatelessWidget {
                       color: Colors.white.withOpacity(0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.analytics_outlined, color: Colors.white, size: 24),
+                    child: const Icon(
+                      Icons.analytics_outlined,
+                      color: Colors.white,
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(
@@ -91,35 +99,44 @@ class AnalysisScreen extends StatelessWidget {
   }
 
   Widget _buildAnalysisCards() {
-    final NewsAnalysisController controller = Get.find<NewsAnalysisController>();
+    final NewsAnalysisController controller =
+        Get.find<NewsAnalysisController>();
 
     final List<AnalysisCard> cards = [
       AnalysisCard(
         title: 'Analyze Text',
         description: 'Paste or type news text for instant credibility check',
         icon: Icons.text_fields,
-        gradient: const LinearGradient(colors: [Color(0xFF667EEA), Color(0xFF764BA2)]),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+        ),
         onTap: () => _navigateToTextAnalysis(controller),
       ),
       AnalysisCard(
         title: 'Analyze Image',
         description: 'Upload image to detect deepfakes and manipulations',
         icon: Icons.image,
-        gradient: const LinearGradient(colors: [Color(0xFFF093FB), Color(0xFFF5576C)]),
+        gradient: const LinearGradient(
+          colors: [Color(0xFFF093FB), Color(0xFFF5576C)],
+        ),
         onTap: () => _navigateToImageAnalysis(controller),
       ),
       AnalysisCard(
         title: 'Analyze Video',
         description: 'Select video from gallery for frame-by-frame analysis',
         icon: Icons.video_library,
-        gradient: const LinearGradient(colors: [Color(0xFF4FACFE), Color(0xFF00F2FE)]),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF4FACFE), Color(0xFF00F2FE)],
+        ),
         onTap: () => _navigateToVideoAnalysis(controller),
       ),
       AnalysisCard(
         title: 'Analyze URL',
         description: 'Enter news article URL for comprehensive analysis',
         icon: Icons.link,
-        gradient: const LinearGradient(colors: [Color(0xFFFA709A), Color(0xFFFEE140)]),
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFA709A), Color(0xFFFEE140)],
+        ),
         onTap: () => _navigateToUrlAnalysis(controller),
       ),
     ];
@@ -211,7 +228,10 @@ class AnalysisScreen extends StatelessWidget {
                           const SizedBox(height: 5),
                           Text(
                             card.description,
-                            style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 13),
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.9),
+                              fontSize: 13,
+                            ),
                           ),
                         ],
                       ),
@@ -222,7 +242,11 @@ class AnalysisScreen extends StatelessWidget {
                         color: Colors.white.withOpacity(0.2),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_forward, color: Colors.white, size: 20),
+                      child: const Icon(
+                        Icons.arrow_forward,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                   ],
                 ),
@@ -261,7 +285,11 @@ class AnalysisScreen extends StatelessWidget {
                     color: AppColors.primary.withOpacity(0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.lightbulb_outline, color: AppColors.primary, size: 20),
+                  child: const Icon(
+                    Icons.lightbulb_outline,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 const Text(
@@ -275,11 +303,15 @@ class AnalysisScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 15),
-            _buildTipItem('✓ Check multiple sources before trusting a news piece'),
+            _buildTipItem(
+              '✓ Check multiple sources before trusting a news piece',
+            ),
             const SizedBox(height: 8),
             _buildTipItem('✓ Look for verified fact-checking organizations'),
             const SizedBox(height: 8),
-            _buildTipItem('✓ Be cautious of sensational headlines and emotional content'),
+            _buildTipItem(
+              '✓ Be cautious of sensational headlines and emotional content',
+            ),
           ],
         ),
       ),
@@ -292,7 +324,10 @@ class AnalysisScreen extends StatelessWidget {
         const Icon(Icons.check_circle, size: 16, color: AppColors.success),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(text, style: const TextStyle(fontSize: 13, color: AppColors.textLight)),
+          child: Text(
+            text,
+            style: const TextStyle(fontSize: 13, color: AppColors.textLight),
+          ),
         ),
       ],
     );
@@ -365,7 +400,9 @@ class TextAnalysisScreen extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(30),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF667EEA), Color(0xFF764BA2)]),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+                  ),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Column(
@@ -423,11 +460,19 @@ class TextAnalysisScreen extends StatelessWidget {
                         child: ElevatedButton(
                           onPressed: controller.isLoading.value
                               ? null
-                              : () => _performAnalysis(controller, controller.analyzeText),
+                              : () => _performAnalysis(
+                                  controller,
+                                  controller.analyzeText,
+                                  inputType: 'text',
+                                  inputValueGetter: () =>
+                                      controller.textController.text.trim(),
+                                ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             padding: const EdgeInsets.symmetric(vertical: 15),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                           child: controller.isLoading.value
                               ? const SizedBox(
@@ -435,12 +480,17 @@ class TextAnalysisScreen extends StatelessWidget {
                                   width: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
                                   ),
                                 )
                               : const Text(
                                   'Analyze Text',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                         ),
                       ),
@@ -486,7 +536,9 @@ class ImageAnalysisScreen extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(30),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFFF093FB), Color(0xFFF5576C)]),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFF093FB), Color(0xFFF5576C)],
+                  ),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Column(
@@ -524,7 +576,13 @@ class ImageAnalysisScreen extends StatelessWidget {
                   children: [
                     Obx(
                       () => GestureDetector(
-                        onTap: () => controller.pickImage(),
+                        onTap: () => _performAnalysis(
+                          controller,
+                          controller.pickImage,
+                          inputType: 'image',
+                          inputValueGetter: () =>
+                              controller.selectedFileName.value,
+                        ),
                         child: Container(
                           height: 200,
                           decoration: BoxDecoration(
@@ -533,7 +591,9 @@ class ImageAnalysisScreen extends StatelessWidget {
                             border: Border.all(color: Colors.grey.shade300),
                             image: controller.selectedImagePath.value.isNotEmpty
                                 ? DecorationImage(
-                                    image: FileImage(File(controller.selectedImagePath.value)),
+                                    image: FileImage(
+                                      File(controller.selectedImagePath.value),
+                                    ),
                                     fit: BoxFit.cover,
                                   )
                                 : null,
@@ -551,11 +611,16 @@ class ImageAnalysisScreen extends StatelessWidget {
                                       SizedBox(height: 10),
                                       Text(
                                         'Tap to select image',
-                                        style: TextStyle(color: AppColors.textLight),
+                                        style: TextStyle(
+                                          color: AppColors.textLight,
+                                        ),
                                       ),
                                       Text(
                                         'JPG, PNG, GIF supported',
-                                        style: TextStyle(fontSize: 12, color: AppColors.textLight),
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.textLight,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -572,7 +637,9 @@ class ImageAnalysisScreen extends StatelessWidget {
                                         ),
                                         decoration: BoxDecoration(
                                           color: Colors.black.withOpacity(0.7),
-                                          borderRadius: BorderRadius.circular(20),
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
                                         ),
                                         child: Obx(
                                           () => Text(
@@ -597,11 +664,19 @@ class ImageAnalysisScreen extends StatelessWidget {
                         child: ElevatedButton(
                           onPressed: controller.isLoading.value
                               ? null
-                              : () => _performAnalysis(controller, controller.pickImage),
+                              : () => _performAnalysis(
+                                  controller,
+                                  controller.pickImage,
+                                  inputType: 'image',
+                                  inputValueGetter: () =>
+                                      controller.selectedFileName.value,
+                                ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             padding: const EdgeInsets.symmetric(vertical: 15),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                           child: controller.isLoading.value
                               ? const SizedBox(
@@ -609,12 +684,17 @@ class ImageAnalysisScreen extends StatelessWidget {
                                   width: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
                                   ),
                                 )
                               : const Text(
                                   'Analyze Image',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                         ),
                       ),
@@ -660,7 +740,9 @@ class VideoAnalysisScreen extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(30),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF4FACFE), Color(0xFF00F2FE)]),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF4FACFE), Color(0xFF00F2FE)],
+                  ),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Column(
@@ -698,7 +780,13 @@ class VideoAnalysisScreen extends StatelessWidget {
                   children: [
                     Obx(
                       () => GestureDetector(
-                        onTap: () => controller.pickVideo(),
+                        onTap: () => _performAnalysis(
+                          controller,
+                          controller.pickVideo,
+                          inputType: 'video',
+                          inputValueGetter: () =>
+                              controller.selectedFileName.value,
+                        ),
                         child: Container(
                           height: 200,
                           decoration: BoxDecoration(
@@ -715,7 +803,8 @@ class VideoAnalysisScreen extends StatelessWidget {
                                       ? Icons.video_library
                                       : Icons.check_circle,
                                   size: 50,
-                                  color: controller.selectedVideoPath.value.isEmpty
+                                  color:
+                                      controller.selectedVideoPath.value.isEmpty
                                       ? AppColors.textLight
                                       : Colors.green,
                                 ),
@@ -726,7 +815,10 @@ class VideoAnalysisScreen extends StatelessWidget {
                                       : 'Video selected',
                                   style: TextStyle(color: AppColors.textLight),
                                 ),
-                                if (controller.selectedFileName.value.isNotEmpty)
+                                if (controller
+                                    .selectedFileName
+                                    .value
+                                    .isNotEmpty)
                                   Padding(
                                     padding: const EdgeInsets.only(top: 8),
                                     child: Obx(
@@ -741,7 +833,10 @@ class VideoAnalysisScreen extends StatelessWidget {
                                   ),
                                 const Text(
                                   'MP4, MOV formats supported',
-                                  style: TextStyle(fontSize: 12, color: AppColors.textLight),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textLight,
+                                  ),
                                 ),
                               ],
                             ),
@@ -756,11 +851,19 @@ class VideoAnalysisScreen extends StatelessWidget {
                         child: ElevatedButton(
                           onPressed: controller.isLoading.value
                               ? null
-                              : () => _performAnalysis(controller, controller.pickVideo),
+                              : () => _performAnalysis(
+                                  controller,
+                                  controller.pickVideo,
+                                  inputType: 'video',
+                                  inputValueGetter: () =>
+                                      controller.selectedFileName.value,
+                                ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             padding: const EdgeInsets.symmetric(vertical: 15),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                           child: controller.isLoading.value
                               ? const SizedBox(
@@ -768,12 +871,17 @@ class VideoAnalysisScreen extends StatelessWidget {
                                   width: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
                                   ),
                                 )
                               : const Text(
                                   'Analyze Video',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                         ),
                       ),
@@ -819,7 +927,9 @@ class UrlAnalysisScreen extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(30),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFFFA709A), Color(0xFFFEE140)]),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFFA709A), Color(0xFFFEE140)],
+                  ),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Column(
@@ -860,7 +970,10 @@ class UrlAnalysisScreen extends StatelessWidget {
                       decoration: InputDecoration(
                         hintText: 'Enter article URL here...',
                         hintStyle: const TextStyle(color: AppColors.textLight),
-                        prefixIcon: const Icon(Icons.link, color: AppColors.textLight),
+                        prefixIcon: const Icon(
+                          Icons.link,
+                          color: AppColors.textLight,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
@@ -878,11 +991,19 @@ class UrlAnalysisScreen extends StatelessWidget {
                         child: ElevatedButton(
                           onPressed: controller.isLoading.value
                               ? null
-                              : () => _performAnalysis(controller, controller.analyzeUrl),
+                              : () => _performAnalysis(
+                                  controller,
+                                  controller.analyzeUrl,
+                                  inputType: 'url',
+                                  inputValueGetter: () =>
+                                      controller.urlController.text.trim(),
+                                ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             padding: const EdgeInsets.symmetric(vertical: 15),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                           child: controller.isLoading.value
                               ? const SizedBox(
@@ -890,12 +1011,17 @@ class UrlAnalysisScreen extends StatelessWidget {
                                   width: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
                                   ),
                                 )
                               : const Text(
                                   'Analyze URL',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                         ),
                       ),
@@ -913,44 +1039,30 @@ class UrlAnalysisScreen extends StatelessWidget {
 
 Future<void> _performAnalysis(
   NewsAnalysisController controller,
-  Future<void> Function() analysisMethod,
-) async {
+  Future<void> Function() analysisMethod, {
+  required String inputType,
+  required String Function() inputValueGetter,
+}) async {
   // Check if already analyzing
   if (controller.isAnalyzing) {
     print('Analysis already in progress');
     return;
   }
 
+  // Clear previous result so failed/cancelled action does not navigate with stale data.
+  controller.clearResults();
+
   // Start analysis
   await analysisMethod();
-
-  // Wait a moment for analysis to complete
-  await Future.delayed(const Duration(milliseconds: 500));
 
   // Navigate to result screen if result exists
   if (controller.analysisResult.value != null) {
     Get.off(
       () => AnalysisResultScreen(
         result: controller.analysisResult.value!,
-        inputType: _getInputType(controller),
-        inputValue: _getInputValue(controller),
+        inputType: inputType,
+        inputValue: inputValueGetter(),
       ),
     );
   }
-}
-
-String _getInputType(NewsAnalysisController controller) {
-  if (controller.textController.text.isNotEmpty) return 'text';
-  if (controller.urlController.text.isNotEmpty) return 'url';
-  if (controller.selectedImagePath.value.isNotEmpty) return 'image';
-  if (controller.selectedVideoPath.value.isNotEmpty) return 'video';
-  return 'unknown';
-}
-
-String _getInputValue(NewsAnalysisController controller) {
-  if (controller.textController.text.isNotEmpty) return controller.textController.text;
-  if (controller.urlController.text.isNotEmpty) return controller.urlController.text;
-  if (controller.selectedImagePath.value.isNotEmpty) return controller.selectedFileName.value;
-  if (controller.selectedVideoPath.value.isNotEmpty) return controller.selectedFileName.value;
-  return '';
 }
